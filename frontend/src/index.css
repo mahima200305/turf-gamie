@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --font-primary: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  --font-secondary: 'Outfit', 'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--font-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Modern Gradient Palette (Green + Blue) */
+.brand-gradient {
+  background: linear-gradient(135deg, #1d4ed8 0%, #10b981 100%);
+}
+
+.brand-gradient-hover {
+  background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark-bg-gradient {
+  background: radial-gradient(circle at top right, #0d1e3a, #030712);
+}
+
+.brand-gradient-animated {
+  background: linear-gradient(-45deg, #1e3a8a, #1d4ed8, #059669, #10b981);
+  background-size: 400% 400%;
+  animation: gradientMovement 12s ease infinite;
+}
+
+@keyframes gradientMovement {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Premium Glassmorphism Cards (16-20px rounded) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 30px -10px rgba(29, 78, 216, 0.04),
+              0 1px 1px 0 rgba(255, 255, 255, 0.3) inset;
+}
+
+.dark .glass-card {
+  background: rgba(17, 24, 39, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3),
+              0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(241, 245, 249, 0.8);
+}
+
+.dark .glass-nav {
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+}
+
+/* Ambient Neon Glow */
+.ambient-glow-green {
+  filter: blur(80px);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+}
+
+.ambient-glow-blue {
+  filter: blur(80px);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+}
+
+/* Soft Premium Shadows */
+.premium-shadow {
+  box-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.03),
+              0 1px 3px 0 rgba(15, 23, 42, 0.01);
+}
+
+.dark .premium-shadow {
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* Scrollbars */
+.dark ::-webkit-scrollbar {
+  width: 6px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #030712;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 99px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #374151;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f9fafb;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Utilities */
+.rounded-premium {
+  border-radius: 20px;
+}
+
+.transition-premium {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
