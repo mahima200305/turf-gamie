@@ -103,8 +103,10 @@ exports.updateTurf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Turf not found' });
     }
 
-    const newPriceMorning = priceMorning !== undefined ? Number(priceMorning) : turf.priceMorning;
-    const newPriceEvening = priceEvening !== undefined ? Number(priceEvening) : turf.priceEvening;
+    const fallbackPriceMorning = turf.priceMorning ?? turf.price ?? 0;
+    const fallbackPriceEvening = turf.priceEvening ?? turf.price ?? 0;
+    const newPriceMorning = priceMorning !== undefined && priceMorning !== '' ? Number(priceMorning) : fallbackPriceMorning;
+    const newPriceEvening = priceEvening !== undefined && priceEvening !== '' ? Number(priceEvening) : fallbackPriceEvening;
 
     if (newPriceMorning >= newPriceEvening) {
       return res.status(400).json({ success: false, message: 'Morning slot rate must be less than the evening slot rate' });

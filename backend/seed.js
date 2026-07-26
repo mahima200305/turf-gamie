@@ -179,39 +179,42 @@ const seedDB = async () => {
       }
     }
 
-    // Clear existing data
-    await User.deleteMany();
-    await Turf.deleteMany();
-    await Booking.deleteMany();
-    console.log('Cleared existing collections.');
+    // Seed Admin User if not exists
+    let adminUser = await User.findOne({ email: 'admin@turfgamie.com' });
+    if (!adminUser) {
+      adminUser = await User.create({
+        name: 'TurfGamie Admin',
+        email: 'admin@turfgamie.com',
+        password: 'adminpassword123',
+        phone: '1234567890',
+        role: 'admin',
+        dob: '1985-01-01',
+        gender: 'Male'
+      });
+      console.log(`Seeded Admin User: ${adminUser.email}`);
+    }
 
-    // Seed Admin User
-    const adminUser = await User.create({
-      name: 'TurfGamie Admin',
-      email: 'admin@turfgamie.com',
-      password: 'adminpassword123',
-      phone: '1234567890',
-      role: 'admin',
-      dob: '1985-01-01',
-      gender: 'Male'
-    });
-    console.log(`Seeded Admin User: ${adminUser.email}`);
+    // Seed test normal user if not exists
+    let testUser = await User.findOne({ email: 'johndoe@gmail.com' });
+    if (!testUser) {
+      testUser = await User.create({
+        name: 'John Doe',
+        email: 'johndoe@gmail.com',
+        password: 'user123',
+        phone: '9876543210',
+        role: 'user',
+        dob: '1995-05-15',
+        gender: 'Male'
+      });
+      console.log(`Seeded Test User: ${testUser.email}`);
+    }
 
-    // Seed test normal user for verification
-    const testUser = await User.create({
-      name: 'John Doe',
-      email: 'johndoe@gmail.com',
-      password: 'user123',
-      phone: '9876543210',
-      role: 'user',
-      dob: '1995-05-15',
-      gender: 'Male'
-    });
-    console.log(`Seeded Test User: ${testUser.email}`);
-
-    // Seed Turf Listings
-    const seededTurfs = await Turf.insertMany(turfsData);
-    console.log(`Seeded ${seededTurfs.length} Turf Listings.`);
+    // Seed Turf Listings if none exist
+    const turfCount = await Turf.countDocuments();
+    if (turfCount === 0) {
+      const seededTurfs = await Turf.insertMany(turfsData);
+      console.log(`Seeded ${seededTurfs.length} Turf Listings.`);
+    }
 
     console.log('Database Seeding Completed Successfully!');
     process.exit(0);

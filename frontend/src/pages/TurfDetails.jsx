@@ -89,8 +89,11 @@ export default function TurfDetails() {
 
     setBookingLoading(true);
     try {
-      const isMorning = selectedSlot.toLowerCase().includes('am');
-      const rate = isMorning ? turf.priceMorning : turf.priceEvening;
+      const startTime = selectedSlot.split('-')[0].trim().toLowerCase();
+      const isMorning = startTime.includes('am');
+      const priceMorning = turf.priceMorning ?? turf.price ?? 0;
+      const priceEvening = turf.priceEvening ?? turf.price ?? 0;
+      const rate = Number(isMorning ? priceMorning : priceEvening);
 
       const res = await api.post('/bookings', {
         turfId: turf._id,
@@ -246,11 +249,11 @@ export default function TurfDetails() {
             <div className="flex flex-col gap-1 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Morning Rate (AM)</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-450">₹{turf.priceMorning} / hr</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-450">₹{turf.priceMorning ?? turf.price ?? 0} / hr</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Evening Rate (PM)</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-450">₹{turf.priceEvening} / hr</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-450">₹{turf.priceEvening ?? turf.price ?? 0} / hr</span>
               </div>
             </div>
 

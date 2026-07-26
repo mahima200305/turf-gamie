@@ -9,7 +9,7 @@ exports.createBooking = async (req, res) => {
     const { turfId, date, timeSlot, amount, customerName, customerPhone } = req.body;
     let userId = req.user.id; // From auth middleware
 
-    if (!turfId || !date || !timeSlot || !amount) {
+    if (!turfId || !date || !timeSlot || amount === undefined || amount === null || amount === '') {
       return res.status(400).json({ success: false, message: 'All booking fields are required' });
     }
 
@@ -33,10 +33,17 @@ exports.createBooking = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Turf not found' });
     }
 
-    const isMorningSlot = (slot) => slot.toLowerCase().includes('am');
-    const slotRate = isMorningSlot(timeSlot) ? turf.priceMorning : turf.priceEvening;
+    const isMorningSlot = (slot) => {
+      if (!slot) return false;
+      const startTime = slot.split('-')[0].trim().toLowerCase();
+      return startTime.includes('am');
+    };
 
-    if (req.user.role !== 'admin' && Number(amount) !== slotRate) {
+    const priceMorning = turf.priceMorning ?? turf.price ?? 0;
+    const priceEvening = turf.priceEvening ?? turf.price ?? 0;
+    const slotRate = isMorningSlot(timeSlot) ? priceMorning : priceEvening;
+
+    if (req.user.role !== 'admin' && Number(amount) !== Number(slotRate)) {
       return res.status(400).json({
         success: false,
         message: `Incorrect booking amount. Expected slot rate is ₹${slotRate}.`

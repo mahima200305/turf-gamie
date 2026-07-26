@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../App';
-import { Calendar, MapPin, Clock, Shield, Plus, Edit, Trash2, Users, FileText, LayoutGrid, X, Loader2, Save, IndianRupee } from 'lucide-react';
+import { Calendar, MapPin, Clock, Shield, Plus, Edit, Trash2, Users, FileText, LayoutGrid, X, Loader2, Save, IndianRupee, RotateCw } from 'lucide-react';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -126,8 +126,9 @@ export default function AdminDashboard() {
     }
 
     // Calculate discounted amount
-    const isMorning = manualBookingSlot.toLowerCase().includes('am');
-    const basePrice = isMorning ? currentTurf.priceMorning : currentTurf.priceEvening;
+    const startTime = manualBookingSlot.split('-')[0].trim().toLowerCase();
+    const isMorning = startTime.includes('am');
+    const basePrice = Number(isMorning ? currentTurf.priceMorning : currentTurf.priceEvening);
     let finalAmount = basePrice;
     let saving = 0;
     if (selectedOffer === 'FLAT100') saving = 100;
@@ -184,14 +185,19 @@ export default function AdminDashboard() {
   };
 
   const handleOpenEditForm = (turf) => {
-    setName(turf.name);
-    setLocation(turf.location);
+    if (!turf) return;
+    setName(turf.name || '');
+    setLocation(turf.location || '');
     setSport(turf.sport || 'Football');
-    setPriceMorning(turf.priceMorning.toString());
-    setPriceEvening(turf.priceEvening.toString());
-    setDescription(turf.description);
-    setImageUrls(turf.images.join(', '));
-    setSelectedSlots(turf.availableSlots);
+    
+    const pm = turf.priceMorning ?? turf.price ?? '';
+    const pe = turf.priceEvening ?? turf.price ?? '';
+    setPriceMorning(pm !== undefined && pm !== null ? pm.toString() : '');
+    setPriceEvening(pe !== undefined && pe !== null ? pe.toString() : '');
+    
+    setDescription(turf.description || '');
+    setImageUrls(Array.isArray(turf.images) ? turf.images.join(', ') : '');
+    setSelectedSlots(Array.isArray(turf.availableSlots) ? turf.availableSlots : []);
     setRating((turf.rating || 4.5).toString());
     setCurrentTurfId(turf._id);
     setIsEditing(true);
@@ -305,14 +311,24 @@ export default function AdminDashboard() {
           </p>
         </div>
         
-        {activeTab === 'turfs' && !showForm && (
+        <div className="flex items-center gap-3">
           <button
-            onClick={handleOpenCreateForm}
-            className="inline-flex items-center gap-1.5 bg-[#f97316] hover:bg-orange-600 text-white font-extrabold py-2.5 px-5 rounded-lg shadow-md active:scale-[0.98] transition-all text-xs cursor-pointer uppercase tracking-wider font-sans"
+            onClick={fetchData}
+            className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-2.5 px-4 rounded-lg shadow-sm active:scale-[0.98] transition-all text-xs cursor-pointer border border-slate-200 dark:border-slate-700 font-sans"
+            title="Refresh Data"
           >
-            <Plus size={16} /> Add New Turf
+            <RotateCw size={14} className={loading ? 'animate-spin text-orange-500' : ''} /> Refresh
           </button>
-        )}
+
+          {activeTab === 'turfs' && !showForm && (
+            <button
+              onClick={handleOpenCreateForm}
+              className="inline-flex items-center gap-1.5 bg-[#f97316] hover:bg-orange-600 text-white font-extrabold py-2.5 px-5 rounded-lg shadow-md active:scale-[0.98] transition-all text-xs cursor-pointer uppercase tracking-wider font-sans"
+            >
+              <Plus size={16} /> Add New Turf
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Tabs */}
@@ -630,42 +646,50 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-150 dark:divide-slate-850 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-semibold">
-                {bookings.map(booking => (
-                  <tr key={booking._id} className="hover:bg-slate-50/30 dark:hover:bg-slate-900/30 transition-all">
-                    <td className="py-4 px-6 font-bold text-slate-400">
-                      #{booking._id.substring(booking._id.length - 8).toUpperCase()}
-                    </td>
-                    <td className="py-4 px-6">
-                      {booking.userId ? (
-                        <div className="space-y-0.5">
-                          <p className="font-bold text-slate-900 dark:text-white">{booking.userId.name}</p>
-                          <p className="text-[10px] text-slate-450 dark:text-slate-500 font-bold">{booking.userId.phone}</p>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400">Deleted User</span>
-                      )}
-                    </td>
-                    <td className="py-4 px-6 font-bold text-slate-800 dark:text-slate-250">
-                      {booking.turfId ? booking.turfId.name : 'Unknown Turf'}
-                    </td>
-                    <td className="py-4 px-6 font-medium">
-                      <div className="flex flex-col gap-0.5 text-xs">
-                        <span className="font-bold text-slate-700 dark:text-slate-350">{booking.date}</span>
-                        <span className="text-slate-450 font-bold text-[10px]">{booking.timeSlot}</span>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6 font-bold text-slate-900 dark:text-white">₹{booking.amount}</td>
-                    <td className="py-4 px-6">
-                      <span className={`inline-flex items-center gap-0.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded border ${
-                        booking.status === 'cancelled'
-                          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                          : 'bg-emerald-500/10 text-emerald-600 dark:text-lime-400 border-emerald-500/20'
-                      }`}>
-                        {booking.status || 'confirmed'}
-                      </span>
+                {bookings.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
+                      No bookings recorded yet. New customer bookings will appear here instantly.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  bookings.map(booking => (
+                    <tr key={booking._id} className="hover:bg-slate-50/30 dark:hover:bg-slate-900/30 transition-all">
+                      <td className="py-4 px-6 font-bold text-slate-400">
+                        #{booking._id.substring(booking._id.length - 8).toUpperCase()}
+                      </td>
+                      <td className="py-4 px-6">
+                        {booking.userId ? (
+                          <div className="space-y-0.5">
+                            <p className="font-bold text-slate-900 dark:text-white">{booking.userId.name}</p>
+                            <p className="text-[10px] text-slate-450 dark:text-slate-500 font-bold">{booking.userId.phone}</p>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">Deleted User</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-6 font-bold text-slate-800 dark:text-slate-250">
+                        {booking.turfId ? booking.turfId.name : 'Unknown Turf'}
+                      </td>
+                      <td className="py-4 px-6 font-medium">
+                        <div className="flex flex-col gap-0.5 text-xs">
+                          <span className="font-bold text-slate-700 dark:text-slate-350">{booking.date}</span>
+                          <span className="text-slate-450 font-bold text-[10px]">{booking.timeSlot}</span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-6 font-bold text-slate-900 dark:text-white">₹{booking.amount}</td>
+                      <td className="py-4 px-6">
+                        <span className={`inline-flex items-center gap-0.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded border ${
+                          booking.status === 'cancelled'
+                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+                            : 'bg-emerald-500/10 text-emerald-600 dark:text-lime-400 border-emerald-500/20'
+                        }`}>
+                          {booking.status || 'confirmed'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -953,8 +977,9 @@ export default function AdminDashboard() {
                       const currentTurf = turfs.find(t => t._id === selectedTurfId);
                       if (!currentTurf) return null;
                       
-                      const isMorning = manualBookingSlot.toLowerCase().includes('am');
-                      const basePrice = isMorning ? currentTurf.priceMorning : currentTurf.priceEvening;
+                      const startTime = manualBookingSlot.split('-')[0].trim().toLowerCase();
+                      const isMorning = startTime.includes('am');
+                      const basePrice = Number(isMorning ? currentTurf.priceMorning : currentTurf.priceEvening);
                       let finalPrice = basePrice;
                       let saving = 0;
                       if (selectedOffer === 'FLAT100') saving = 100;
